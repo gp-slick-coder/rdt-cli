@@ -151,7 +151,7 @@ rdt custom-feed-delete tech -y        # Delete custom feed
 ```
 
 > **Post flair (live-verified):** some communities require flair. `rdt flairs
-> <subreddit>` lists the templates; pass the id via `--flair-id` when
+<subreddit>` lists the templates; pass the id via `--flair-id` when
 > publishing (plus `--flair-text` to override text-editable templates).
 > Publish-only, community posts only. Careful: a template with empty default
 > text still applies without `--flair-text`, but renders as a blank
@@ -160,7 +160,7 @@ rdt custom-feed-delete tech -y        # Delete custom feed
 > **Attached image in a text post:** `--text` + `--image` publishes a markdown
 > text post with the image attached (`image.url` in the mutation input): it
 > renders after the body, uncaptioned. The body stays markdown, so formatting
-> works — markdown just can't *inline* images; for that use `--embed`.
+> works — markdown just can't _inline_ images; for that use `--embed`.
 >
 > **Feed visibility trade-off (live-verified):** an attached image is the
 > post's preview media, so it shows on feed/list cards too. Inline (`--embed`)
@@ -169,13 +169,13 @@ rdt custom-feed-delete tech -y        # Delete custom feed
 > visibility, `--embed` for placement and captions. Combining `--embed` with
 > `--image` gives both (live-verified): the feed card shows the attached image
 > (inline embeds stay feed-hidden), and the opened post shows the inline
-> embeds in place *plus* the attachment after the body — so attach a distinct
+> embeds in place _plus_ the attachment after the body — so attach a distinct
 > image unless you want it appearing twice in the post.
 
 > **Inline images in text posts:** each `--embed FILE` uploads an image and
 > replaces one `![img]` marker in `--text` (markers are substituted in order).
 > On publish, the body is sent editor-style as RTJSON (`content.richText`,
-> *instead of* markdown — Reddit stores the RTJSON canonically and derives the
+> _instead of_ markdown — Reddit stores the RTJSON canonically and derives the
 > markdown export from it): New Reddit renders each marker as a real inline
 > image block (caption = file name). The RTJSON body is plain text, so keep
 > `--text` unformatted when embedding — markdown syntax would show literally.
@@ -196,7 +196,7 @@ rdt-cli resolves credentials in priority order:
 
 1. **Environment variables** — `RDT_COOKIE` / `RDT_SESSION` (see below); never touches your browser
 2. **Saved cookies** — loads from `~/.config/rdt-cli/credential.json`
-3. **Browser cookies** — *last resort*: auto-detects installed browsers and extracts cookies (Chrome, Firefox, Edge, Brave)
+3. **Browser cookies** — _last resort_: auto-detects installed browsers and extracts cookies (Chrome, Firefox, Edge, Brave)
 
 `rdt login` tries the saved credential, then falls back to browser extraction.
 
@@ -206,11 +206,11 @@ rdt-cli resolves credentials in priority order:
 
 If you'd rather rdt-cli **not read your browser's cookie database**, supply cookies yourself. These take priority over the saved file and browser extraction, and are read fresh each run (never written to disk):
 
-| Variable | Description |
-|---|---|
-| `RDT_COOKIE` | A full raw Cookie header (`name=value; name2=value2; …`) — most robust, carries the whole session set |
-| `RDT_SESSION` | Just the `reddit_session` cookie value (convenience) |
-| `RDT_MODHASH` | Optional `modhash`; enables write actions (vote/save/comment) |
+| Variable      | Description                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| `RDT_COOKIE`  | A full raw Cookie header (`name=value; name2=value2; …`) — most robust, carries the whole session set |
+| `RDT_SESSION` | Just the `reddit_session` cookie value (convenience)                                                  |
+| `RDT_MODHASH` | Optional `modhash`; enables write actions (vote/save/comment)                                         |
 
 **Getting your cookie manually** — Reddit now requires a browser-established session even for "public" reads (a plain HTTP client is blocked by Reddit's anti-bot), so copy the cookie your browser already has:
 
@@ -218,7 +218,7 @@ If you'd rather rdt-cli **not read your browser's cookie database**, supply cook
 2. Open **DevTools** — `F12` or `⌥⌘I` (macOS) — and select the **Network** tab.
 3. Load `https://www.reddit.com/r/popular.json` (or reload any reddit page).
 4. Click the top request → **Headers** → **Request Headers** → select the whole **`cookie:`** value and copy it.
-   - *Alternative:* **Application/Storage → Cookies → `https://www.reddit.com`** lists cookies individually; the ones that matter are `reddit_session` (logged in) or `token_v2` / `loid` / `edgebucket` (anonymous).
+   - _Alternative:_ **Application/Storage → Cookies → `https://www.reddit.com`** lists cookies individually; the ones that matter are `reddit_session` (logged in) or `token_v2` / `loid` / `edgebucket` (anonymous).
 
 **Setting the env var** — use **single quotes** (the value contains `;`, `=`, `%`):
 
@@ -265,14 +265,14 @@ After any listing command such as `feed`, `popular`, `all`, `sub`, or `search`, 
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `OUTPUT` | `auto` | Output format: `json`, `yaml`, `rich`, or `auto` (→ YAML when non-TTY) |
-| `RDT_SOLVECAPTCHA_API_KEY` | — | Solvecaptcha API key — enables automatic reCAPTCHA solving when publishing posts |
-| `APIKEY_SOLVECAPTCHA` | — | Fallback for the above (solvecaptcha-python's own convention) |
-| `RDT_COOKIE` | — | Raw Cookie header for auth (highest priority, never persisted) — see [Authentication](#authentication) |
-| `RDT_SESSION` | — | `reddit_session` cookie value (convenience) |
-| `RDT_MODHASH` | — | `modhash` value; enables write actions |
+| Variable                   | Default | Description                                                                                            |
+| -------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `OUTPUT`                   | `auto`  | Output format: `json`, `yaml`, `rich`, or `auto` (→ YAML when non-TTY)                                 |
+| `RDT_SOLVECAPTCHA_API_KEY` | —       | Solvecaptcha API key — enables automatic reCAPTCHA solving when publishing posts                       |
+| `APIKEY_SOLVECAPTCHA`      | —       | Fallback for the above (solvecaptcha-python's own convention)                                          |
+| `RDT_COOKIE`               | —       | Raw Cookie header for auth (highest priority, never persisted) — see [Authentication](#authentication) |
+| `RDT_SESSION`              | —       | `reddit_session` cookie value (convenience)                                                            |
+| `RDT_MODHASH`              | —       | `modhash` value; enables write actions                                                                 |
 
 ## Config File
 
@@ -292,17 +292,20 @@ A missing or invalid file is ignored silently.
 rdt-cli includes anti-detection measures designed to minimize risk:
 
 ### Request Timing
+
 - **Gaussian jitter**: Delays between requests use a truncated Gaussian distribution (~1s mean, σ=0.3)
 - **Random long pauses**: ~5% of requests include an additional 2-5 second delay simulating reading behavior
 - **Auto-retry**: Exponential backoff on HTTP 429/5xx and network errors (up to 3 retries)
 
 ### Browser Fingerprint Consistency
+
 - **UA/Platform alignment**: User-Agent, `sec-ch-ua`, `sec-ch-ua-platform`, `sec-ch-ua-mobile` are all consistent (Chrome 133)
 - **Cookie merge**: Set-Cookie headers from Reddit responses are merged back into the session
 
 ## Structured Output
 
 All `--json` / `--yaml` output uses the shared envelope from [SCHEMA.md](./SCHEMA.md):
+
 ```yaml
 ok: true
 schema_version: "1"
@@ -322,11 +325,11 @@ rdt-cli ships with a [`SKILL.md`](./SKILL.md) that teaches AI agents how to use 
 npx skills add jackwener/rdt-cli
 ```
 
-| Flag | Description |
-| --- | --- |
-| `-g` | Install globally (user-level, shared across projects) |
-| `-a claude-code` | Target a specific agent |
-| `-y` | Non-interactive mode |
+| Flag             | Description                                           |
+| ---------------- | ----------------------------------------------------- |
+| `-g`             | Install globally (user-level, shared across projects) |
+| `-a claude-code` | Target a specific agent                               |
+| `-y`             | Non-interactive mode                                  |
 
 ### Manual Install
 
@@ -335,9 +338,6 @@ mkdir -p .agents/skills
 git clone git@github.com:jackwener/rdt-cli.git .agents/skills/rdt-cli
 ```
 
-### ~~OpenClaw / ClawHub~~ (Deprecated)
-
-> ⚠️ ClawHub 安装方式已过时，不再支持。请使用上方的 [Skills CLI](#skills-cli-recommended) 或手动安装。
 ## Project Structure
 
 ```text
@@ -404,148 +404,6 @@ Wait and retry; the built-in exponential backoff handles this automatically.
 **Q: Requests are slow**
 
 The built-in Gaussian jitter delay (~1s between requests) is intentional to mimic natural browsing and avoid triggering Reddit's rate limiting.
-
----
-
-## 推荐项目
-
-- [xiaohongshu-cli](https://github.com/jackwener/xiaohongshu-cli) — 小红书搜索、阅读和发帖 CLI
-- [twitter-cli](https://github.com/jackwener/twitter-cli) — Twitter/X 时间线、书签和发推 CLI
-- [bilibili-cli](https://github.com/jackwener/bilibili-cli) — Bilibili 视频、用户、搜索与动态 CLI
-- [discord-cli](https://github.com/jackwener/discord-cli) — Discord 本地优先同步、检索与导出 CLI
-- [tg-cli](https://github.com/jackwener/tg-cli) — Telegram 本地优先同步、检索与导出 CLI
-
-## 功能特性
-
-- 🔐 **认证** — 自动提取浏览器 Cookie，状态检查，用户信息
-- 🏠 **浏览** — 首页 Feed、Popular、/r/all、纯订阅 Feed（`--subs-only`）
-- 📋 **子版块** — 浏览任意 subreddit（排序/时间过滤），查看子版块信息
-- 📰 **帖子** — 阅读帖子和评论树
-- 💬 **评论展开** — `--expand-more` 可展开额外评论
-- 🔢 **短索引导航** — `rdt show 3` 阅读、`rdt open 3` 浏览器打开
-- 🔍 **搜索** — 全文搜索，支持子版块、排序、时间过滤
-- 📤 **导出** — 搜索结果导出为 CSV 或 JSON
-- 👤 **用户** — 查看用户资料、发帖历史、评论历史、收藏和点赞记录
-- ⬆️ **互动** — 点赞/踩、收藏、订阅、评论
-- 🛡️ **反风控** — Chrome 133 指纹一致性、高斯抖动延迟、指数退避重试
-- 📊 **结构化输出** — `--yaml` / `--json`，非 TTY 默认输出 YAML
-- 📦 **稳定 envelope** — 参见 [SCHEMA.md](./SCHEMA.md)
-
-## 安装
-
-```bash
-# 推荐：uv tool（快速、隔离环境）
-uv tool install rdt-cli
-
-# 或者：pipx
-pipx install rdt-cli
-```
-
-升级到最新版本：
-
-```bash
-uv tool upgrade rdt-cli
-# 或：pipx upgrade rdt-cli
-```
-
-从源码安装：
-
-```bash
-git clone git@github.com:jackwener/rdt-cli.git
-cd rdt-cli
-uv sync
-```
-
-## 使用示例
-
-```bash
-# 认证
-rdt login                             # 从浏览器提取 Cookie
-rdt status                            # 检查登录状态
-rdt whoami                            # 查看用户资料
-rdt logout                            # 清除缓存的 Cookie
-
-# 浏览
-rdt feed                              # 首页 Feed（需要登录）
-rdt feed --subs-only                  # 纯订阅 Feed（无算法推荐）
-rdt feed --subs-only -n 5 --max-subs 10  # 限制每个 sub 帖子数和最大 sub 数
-rdt popular                           # 热门帖子
-rdt all                               # /r/all
-rdt sub python                        # 浏览子版块
-rdt sub programming -s top -t week    # 排序 + 时间过滤
-rdt sub-info python                   # 子版块信息
-rdt rules python                      # 子版块规则
-rdt user spez                         # 用户资料
-rdt user-posts spez                   # 用户发帖
-rdt user-comments spez                # 用户评论
-rdt saved                             # 你的收藏
-rdt upvoted                           # 你的点赞
-
-# 阅读
-rdt read 1abc123                      # 按 ID 阅读帖子
-rdt read 1abc123 --expand-more        # 展开更多评论
-rdt show 3                            # 阅读最近一次列表里的第 3 条
-rdt show 3 --expand-more              # 展开缓存帖子里的更多评论
-rdt open 3                            # 在浏览器打开
-
-# 搜索
-rdt search "python async"             # 全局搜索
-rdt search "rust vs go" -r programming  # 在子版块内搜索
-rdt export "python tips" -n 100 -o tips.csv  # 导出
-
-# 互动（需要登录）
-rdt upvote 3                          # 点赞
-rdt save 3                            # 收藏
-rdt subscribe python                  # 订阅
-rdt comment 3 "Great post!"           # 评论
-rdt delete 1abc123 -y                 # 删除自己的帖子/评论
-```
-
-## 认证策略
-
-rdt-cli 支持浏览器 Cookie 提取来认证 Reddit：
-
-1. **已保存 Cookie** — 从 `~/.config/rdt-cli/credential.json` 加载
-2. **浏览器 Cookie** — 自动检测已安装浏览器并提取（支持 Chrome、Firefox、Edge、Brave）
-
-Cookie 保存后有效期 **7 天**，超时后自动尝试从浏览器刷新。
-
-> **公开命令匿名运行。** 只读命令（`popular`、`all`、`sub`、`sub-info`、`user`、`user-posts`、`user-comments`、`search`、`export`、`read`、`show`）不会读取浏览器 Cookie 数据库：若已保存凭据则使用之，否则以匿名方式运行。如需登录态浏览（例如查看 NSFW 或个性化排序），先执行一次 `rdt login`。只有需要账号的命令（`feed`、`saved`、`upvoted`、`upvote`、`save`、`subscribe`、`comment`）才会回退到浏览器 Cookie 提取。
-
-## 常见问题
-
-- `No Reddit cookies found` — 请先在任意浏览器打开 https://www.reddit.com/ 并登录，然后执行 `rdt login`
-- `database is locked` — 关闭浏览器后重试
-- `Session expired` — Cookie 过期，执行 `rdt logout && rdt login` 刷新
-- `Rate limited` — 等待重试，内置指数退避会自动处理
-- 请求较慢是正常的 — 内置高斯随机延迟（~1s）是为了模拟人类浏览行为，避免触发限速
-
-## 作为 AI Agent Skill 使用
-
-rdt-cli 自带 [`SKILL.md`](./SKILL.md)，让 AI Agent 能自动学习并使用本工具。
-
-### [Skills CLI](https://github.com/vercel-labs/skills)（推荐）
-
-```bash
-npx skills add jackwener/rdt-cli
-```
-
-| 参数 | 说明 |
-| --- | --- |
-| `-g` | 全局安装（用户级别，跨项目共享） |
-| `-a claude-code` | 指定目标 Agent |
-| `-y` | 非交互模式 |
-
-### 手动安装
-
-```bash
-mkdir -p .agents/skills
-git clone git@github.com:jackwener/rdt-cli.git .agents/skills/rdt-cli
-```
-
-### ~~OpenClaw / ClawHub~~（已过时）
-
-> ⚠️ ClawHub 安装方式已过时，不再支持。请使用上方的 Skills CLI 或手动安装。
 
 ## License
 
