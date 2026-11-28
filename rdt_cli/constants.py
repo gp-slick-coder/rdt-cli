@@ -8,6 +8,11 @@ CREDENTIAL_FILE = CONFIG_DIR / "credential.json"
 # Optional user settings (JSON). See rdt_cli.config.load_user_config.
 USER_CONFIG_FILE = CONFIG_DIR / "config.json"
 
+# ── Environment variables (non-browser credential source) ───────────
+ENV_COOKIE = "RDT_COOKIE"    # raw Cookie header: "a=1; b=2; ..."
+ENV_SESSION = "RDT_SESSION"  # convenience: reddit_session cookie value
+ENV_MODHASH = "RDT_MODHASH"  # optional: modhash (enables write actions)
+
 # ── Base URL ────────────────────────────────────────────────────────
 BASE_URL = "https://www.reddit.com"
 OAUTH_URL = "https://oauth.reddit.com"
