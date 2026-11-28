@@ -87,6 +87,8 @@ rdt user-posts spez                   # User's submitted posts
 rdt user-comments spez                # User's comments
 rdt saved                             # Your saved posts/items
 rdt upvoted                           # Your upvoted posts
+rdt custom-feeds                      # List your custom feeds (multis)
+rdt custom-feed dev -s hot            # Browse posts from custom feed
 
 # Short index works after list commands (feed/popular/sub/search)
 rdt sub python
@@ -138,6 +140,14 @@ rdt post python "Guide" --text "step 1 ![img] done" --embed step1.jpg  # Inline 
 rdt post python "Report" --text "summary **md**" --image chart.png     # Text post + attached image
 rdt flairs askscience                                          # List post flair templates (id + text)
 rdt post askscience "Q" --text "…" --flair-id <template-id>    # Publish with flair (some subs require it)
+
+# ─── Custom Feeds (require login) ─────────────
+rdt custom-feeds                      # List your custom feeds
+rdt custom-feed dev -s hot            # Browse posts in custom feed
+rdt custom-feed-add dev golang        # Add r/golang to custom feed
+rdt custom-feed-remove dev golang     # Remove r/golang from custom feed
+rdt custom-feed-create tech -s rust   # Create custom feed
+rdt custom-feed-delete tech -y        # Delete custom feed
 ```
 
 > **Post flair (live-verified):** some communities require flair. `rdt flairs

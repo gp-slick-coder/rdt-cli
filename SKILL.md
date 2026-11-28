@@ -93,6 +93,8 @@ Payloads live under `.data`.
 | `rdt user-comments <name>` | View user's comments | `rdt user-comments spez -n 5 --json` |
 | `rdt saved` | View your saved items | `rdt saved -n 10 --json` |
 | `rdt upvoted` | View your upvoted posts | `rdt upvoted -n 10 --json` |
+| `rdt custom-feeds` | List your custom feeds (multis) | `rdt custom-feeds --json` |
+| `rdt custom-feed <name>` | Browse posts from custom feed | `rdt custom-feed dev -s hot -n 10` |
 | `rdt open <id_or_index>` | Open post in browser | `rdt open 3` |
 
 ### Reading
@@ -148,6 +150,16 @@ Exactly one of `--text` / `--url` / `--image`. Target a subreddit or a profile (
 Flair gotcha: a template with empty default text applies fine but renders as a blank label — pass `--flair-text` with it (the `rdt flairs` listing flags such templates).
 
 Optional flags: `--nsfw`, `--spoiler`. Notes: Reddit drafts can't store images (text/link only); `--image` requires publishing with a token (flag or solver); `--embed` may combine with `--image`: the attachment becomes the feed-card image and also renders after the body in the opened post (inline embeds render in place there) — attach a distinct image to avoid an in-post duplicate. `--embed` needs one `![img]` marker per file in `--text` (substituted in order). On publish with embeds the body goes out as RTJSON (`content.richText`, replacing markdown; without embeds it stays `content.markdown`): New Reddit renders true inline image blocks with captions. Keep `--text` plain when embedding (markdown formatting isn't translated to RTJSON and shows literally). Drafts are markdown-only — embeds stay `https://i.redd.it/<id>.<ext>` links there. Feed visibility: `--embed` images show only inside the opened post (feed cards show text only); an attached `--image` also shows on feed/list cards — choose by whether feed visibility or inline placement/captions matters more.
+### Custom Feeds (require auth)
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| `rdt custom-feeds` | List your custom feeds (multis) | `rdt custom-feeds --json` |
+| `rdt custom-feed <name>` | Browse posts from custom feed | `rdt custom-feed dev -s hot -n 10` |
+| `rdt custom-feed-add <name> <sub>` | Add subreddit to custom feed | `rdt custom-feed-add dev golang` |
+| `rdt custom-feed-remove <name> <sub>` | Remove subreddit from custom feed | `rdt custom-feed-remove dev golang` |
+| `rdt custom-feed-create <name>` | Create a new custom feed | `rdt custom-feed-create tech -s python,rust` |
+| `rdt custom-feed-delete <name>` | Delete a custom feed | `rdt custom-feed-delete tech -y` |
 
 ### Account
 
