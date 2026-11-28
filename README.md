@@ -146,6 +146,10 @@ rdt search "rust" --compact --json    # Compact agent output
 rdt export "python tips" -n 100 -o tips.csv
 rdt export "rust" --format json -o results.json
 
+# ─── Diagnostics ──────────────────────────────────
+rdt stats                       # API usage, errors, timeouts, latency (last 24h)
+rdt stats --since 7d --json     # longer window, structured output
+
 # ─── Interactions (require login) ─────────────────
 rdt upvote 3                          # Upvote result #3
 rdt upvote 3 --down                   # Downvote
@@ -304,6 +308,9 @@ After any listing command such as `feed`, `popular`, `all`, `sub`, or `search`, 
 | `RDT_COOKIE`               | —       | Raw Cookie header for auth (highest priority, never persisted) — see [Authentication](#authentication) |
 | `RDT_SESSION`              | —       | `reddit_session` cookie value (convenience)                                                            |
 | `RDT_MODHASH`              | —       | `modhash` value; enables write actions                                                                 |
+| `RDT_REQUEST_LOG`          | `1`     | `0` disables the request log (see [Request Log](#request-log))                                         |
+| `RDT_REQUEST_LOG_DIR`      | `~/.local/state/rdt-cli/logs` | Request log directory (honors `XDG_STATE_HOME`)                                  |
+| `RDT_REQUEST_LOG_RETENTION_DAYS` | `30` | Days of request logs to keep (`0` = keep forever)                                              |
 
 ## Config File
 
@@ -327,6 +334,25 @@ rdt-cli includes anti-detection measures designed to minimize risk:
 - **Gaussian jitter**: Delays between requests use a truncated Gaussian distribution (~1s mean, σ=0.3)
 - **Random long pauses**: ~5% of requests include an additional 2-5 second delay simulating reading behavior
 - **Auto-retry**: Exponential backoff on HTTP 429/5xx and network errors (up to 3 retries)
+
+### Request Log
+
+Every outgoing HTTP attempt — Reddit reads and writes, retries, timeouts, the S3
+image upload and Solvecaptcha calls — is appended as one JSON line to
+`~/.local/state/rdt-cli/logs/requests-YYYY-MM-DD.jsonl` (UTC days; older files are
+pruned after 30 days). Each line carries the command, endpoint, query params, status,
+`outcome` (`ok`, `http_4xx`, `http_5xx`, `rate_limited`, `html_instead_of_json`,
+`timeout`, `network_error`, `request_error`), duration, attempt number, and Reddit's
+`x-ratelimit-used/remaining/reset` headers. Cookies, headers and bodies are never
+logged; secret query params (API keys, modhash, signatures) are redacted.
+
+`rdt stats [--since 24h]` summarizes it: calls vs. retries, success rate, outcomes,
+lowest remaining rate-limit budget, per-endpoint latency (p50/p95) and errors,
+requests per command, and the most recent errors. For ad-hoc queries use `jq`:
+
+```bash
+jq -c 'select(.outcome != "ok")' ~/.local/state/rdt-cli/logs/requests-*.jsonl
+```
 
 ### Browser Fingerprint Consistency
 
@@ -382,6 +408,7 @@ rdt_cli/
 ├── constants.py          # URLs, headers, sort options
 ├── exceptions.py         # Error hierarchy (6 exception types)
 ├── index_cache.py        # Short-index cache for show/open commands
+├── request_log.py        # Persistent JSONL log of every HTTP request
 ├── richtext.py           # RTJSON document building (inline images in self-posts)
 └── commands/
     ├── _common.py        # Shared helpers (envelope, output routing, formatters)
@@ -390,6 +417,7 @@ rdt_cli/
     ├── post.py           # read, show
     ├── search.py         # search, export
     ├── social.py         # upvote, save, subscribe, comment, delete
+    ├── stats.py          # stats (request log summary)
     └── submit.py         # post (text/link/image, drafts)
 ```
 
