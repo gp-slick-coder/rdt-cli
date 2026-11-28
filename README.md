@@ -61,6 +61,37 @@ cd rdt-cli
 uv sync
 ```
 
+A source checkout installs `rdt` only into the project's virtualenv, so it is not on your `PATH` yet. Two ways to run it:
+
+**1. From the project directory** (no install):
+
+```bash
+cd rdt-cli
+uv run rdt status
+uv run rdt popular -n 5
+```
+
+Since you run it from the project directory, a `.env` there is picked up automatically (see [Cookies via environment variables](#cookies-via-environment-variables-no-browser-access)).
+
+**2. Install globally** so `rdt` works from any directory:
+
+```bash
+cd rdt-cli
+uv tool install -e .
+```
+
+With `-e` (editable), code changes take effect immediately without reinstalling. Move your `.env` to the config directory so it is found from anywhere — `./.env` is only read in the current directory:
+
+```bash
+mkdir -p ~/.config/rdt-cli && mv .env ~/.config/rdt-cli/.env
+```
+
+**First steps:**
+
+1. Put your cookie into the `.env`: `RDT_SESSION='...'`
+2. Check the login with `rdt status` — it should report *Authenticated (source: env)*
+3. `rdt --help` lists all commands (`feed`, `popular`, `sub <name>`, `read <id>`, `search <query>`, …)
+
 ## Usage
 
 ```bash
