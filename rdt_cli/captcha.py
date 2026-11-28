@@ -25,6 +25,7 @@ import time
 
 import httpx
 
+from . import request_log
 from .config import load_user_config
 from .constants import (
     BASE_URL,
@@ -102,7 +103,7 @@ def solve_recaptcha_token(
 def _submit(http: httpx.Client, task: dict) -> str:
     """POST the task to in.php and return the captcha id."""
     try:
-        resp = http.post("/in.php", data=task)
+        resp = request_log.logged_request(http, "captcha", "POST", "/in.php", data=task)
         resp.raise_for_status()
     except httpx.HTTPError as exc:
         raise CaptchaSolveError(f"could not reach Solvecaptcha: {exc}") from exc
@@ -125,7 +126,10 @@ def _poll(
     deadline = time.monotonic() + timeout
     while True:
         try:
-            resp = http.get(
+            resp = request_log.logged_request(
+                http,
+                "captcha",
+                "GET",
                 "/res.php",
                 params={"key": api_key, "action": "get", "id": captcha_id},
             )

@@ -16,8 +16,8 @@ import logging
 
 import click
 
-from . import __version__
-from .commands import auth, browse, post, search, social, submit
+from . import __version__, request_log
+from .commands import auth, browse, post, search, social, stats, submit
 from .config import load_dotenv_files
 
 
@@ -33,6 +33,7 @@ def cli(ctx: click.Context, verbose: bool) -> None:
         format="%(name)s %(message)s",
     )
     load_dotenv_files()
+    request_log.set_command(ctx.invoked_subcommand)
 
 
 # ─── Auth commands ───────────────────────────────────────────────────
@@ -85,6 +86,10 @@ cli.add_command(social.delete)
 
 cli.add_command(submit.post)
 cli.add_command(submit.flairs)
+
+# ─── Diagnostics ────────────────────────────────────────────────────
+
+cli.add_command(stats.stats)
 
 
 if __name__ == "__main__":

@@ -20,3 +20,13 @@ def _clear_rdt_env(monkeypatch):
 def _no_dotenv(monkeypatch):
     """Keep a developer's ./.env or ~/.config/rdt-cli/.env out of tests."""
     monkeypatch.setattr("rdt_cli.config.dotenv_paths", lambda: [])
+
+
+@pytest.fixture(autouse=True)
+def _isolated_request_log(monkeypatch, tmp_path):
+    """Send the request log to a per-test directory, never the real state dir."""
+    log_dir = tmp_path / "request-logs"
+    monkeypatch.setenv("RDT_REQUEST_LOG_DIR", str(log_dir))
+    monkeypatch.delenv("RDT_REQUEST_LOG", raising=False)
+    monkeypatch.delenv("RDT_REQUEST_LOG_RETENTION_DAYS", raising=False)
+    return log_dir

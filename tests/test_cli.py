@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
+import httpx
 import pytest
 from click import ClickException
 from click.testing import CliRunner
@@ -1696,8 +1697,8 @@ class TestClientPostMethods:
         }
         with self._client() as client:
             with patch.object(client, "create_media_lease", return_value=lease) as mock_lease:
-                with patch("httpx.Client.post") as mock_s3:
-                    mock_s3.return_value.status_code = 201
+                with patch("httpx.Client.request") as mock_s3:
+                    mock_s3.return_value = httpx.Response(201)
                     media_id = client.upload_image(str(img))
         assert media_id == "media123"
         mock_lease.assert_called_once_with("PNG")

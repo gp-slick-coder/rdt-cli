@@ -10,6 +10,7 @@ from typing import Any
 
 import httpx
 
+from . import request_log
 from .config import RuntimeConfig
 from .constants import BASE_URL
 from .exceptions import (
@@ -23,6 +24,17 @@ from .fingerprint import BrowserFingerprint
 from .session import SessionState
 
 logger = logging.getLogger(__name__)
+
+RETRYABLE_SERVER_STATUSES = (500, 502, 503, 504)
+
+
+def _graphql_operation(payload: Any) -> str | None:
+    """Operation name of a shreddit GraphQL JSON body, for the request log."""
+    if isinstance(payload, dict):
+        op = payload.get("operation")
+        if isinstance(op, str):
+            return op
+    return None
 
 
 def build_ssl_context() -> ssl.SSLContext:
@@ -50,6 +62,7 @@ class BaseTransport:
     # partial success) and recaptcha tokens are single-use, so a retry can at
     # best fail again and at worst double-post.
     retry_server_errors = True
+    name = "base"  # transport label in the request log
 
     def __init__(
         self,
@@ -107,20 +120,58 @@ class BaseTransport:
             self.session.cookies[name] = value
         self.session.refresh_capabilities()
 
-    def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
-        """One attempt: send, absorb Set-Cookie into the session, count, log."""
+    def _is_retryable(self, status: int) -> bool:
+        return status == 429 or (self.retry_server_errors and status in RETRYABLE_SERVER_STATUSES)
+
+    def _send(self, method: str, url: str, *, attempt: int = 0, **kwargs: Any) -> httpx.Response:
+        """One attempt: send, absorb Set-Cookie into the session, count, log.
+
+        Every attempt — including timeouts and network errors — is appended to
+        the persistent request log (see :mod:`rdt_cli.request_log`).
+        """
+        final_attempt = attempt + 1 >= self._max_retries
+        log_fields = {
+            "transport": self.name,
+            "method": method,
+            "url": url,
+            "base_url": str(self.client.base_url),
+            "params": kwargs.get("params"),
+            "attempt": attempt + 1,
+            "gql_op": _graphql_operation(kwargs.get("json")),
+        }
         t0 = time.time()
-        resp = self.client.request(method, url, **kwargs)
+        try:
+            resp = self.client.request(method, url, **kwargs)
+        except httpx.HTTPError as exc:
+            self._request_count += 1
+            self._last_request_time = time.time()
+            retryable = isinstance(exc, (httpx.TimeoutException, httpx.NetworkError))
+            request_log.record(
+                **log_fields,
+                outcome=request_log.outcome_for_exception(exc),
+                duration=time.time() - t0,
+                error=exc,
+                final=final_attempt or not retryable,
+            )
+            raise
+        duration = time.time() - t0
         self._merge_response_cookies(resp)
         self._request_count += 1
         self._last_request_time = time.time()
+        request_log.record(
+            **log_fields,
+            outcome=request_log.outcome_for_response(resp, expect_json=True),
+            duration=duration,
+            response=resp,
+            final=final_attempt or not self._is_retryable(resp.status_code),
+        )
         logger.info(
             "[#%d] %s %s -> %d (%.2fs)",
             self._request_count,
             method,
             url[:80],
             resp.status_code,
-            time.time() - t0,
+            duration,
         )
         return resp
 
@@ -161,7 +212,7 @@ class BaseTransport:
         for attempt in range(self._max_retries):
             final = attempt + 1 >= self._max_retries
             try:
-                resp = self._send(method, url, **kwargs)
+                resp = self._send(method, url, attempt=attempt, **kwargs)
             except (httpx.TimeoutException, httpx.NetworkError) as exc:
                 last_exc = exc
                 if not final:
@@ -175,7 +226,7 @@ class BaseTransport:
                 time.sleep(retry_after)
                 continue
 
-            if resp.status_code in (500, 502, 503, 504):
+            if resp.status_code in RETRYABLE_SERVER_STATUSES:
                 last_error_resp = resp
                 if not self.retry_server_errors or final:
                     break  # raise below with the body, no further attempts
@@ -199,6 +250,8 @@ class BaseTransport:
 class ReadTransport(BaseTransport):
     """Transport for low-risk listing and detail requests."""
 
+    name = "read"
+
     def default_headers(self) -> dict[str, str]:
         return self.fingerprint.read_headers()
 
@@ -207,6 +260,7 @@ class WriteTransport(BaseTransport):
     """Transport for state-changing authenticated requests."""
 
     retry_server_errors = False
+    name = "write"
 
     def default_headers(self) -> dict[str, str]:
         return self.fingerprint.write_headers(modhash=self.session.modhash)

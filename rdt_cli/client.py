@@ -11,6 +11,7 @@ from typing import Any
 
 import httpx
 
+from . import request_log
 from .config import DEFAULT_CONFIG, RuntimeConfig
 from .constants import (
     ALL_URL,
@@ -524,7 +525,10 @@ class RedditClient:
         with httpx.Client(
             follow_redirects=True, timeout=httpx.Timeout(self._timeout), verify=SSL_CONTEXT
         ) as s3:
-            resp = s3.post(
+            resp = request_log.logged_request(
+                s3,
+                "s3",
+                "POST",
                 upload_url,
                 data=fields,
                 files={"file": (file_path.name, file_path.read_bytes(), content_type)},
