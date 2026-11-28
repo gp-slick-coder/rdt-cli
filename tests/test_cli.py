@@ -1962,7 +1962,7 @@ class TestCustomFeeds:
     def test_custom_feeds_json(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.get_custom_feeds", return_value=self._mock_custom_feeds()):
                 result = runner.invoke(cli, ["custom-feeds", "--json"])
                 assert result.exit_code == 0
@@ -1975,7 +1975,7 @@ class TestCustomFeeds:
     def test_custom_feed_json(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.get_custom_feed", return_value=self._mock_listing()):
                 result = runner.invoke(cli, ["custom-feed", "dev", "--json"])
                 assert result.exit_code == 0
@@ -1986,7 +1986,7 @@ class TestCustomFeeds:
     def test_custom_feed_compact_json(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.get_custom_feed", return_value=self._mock_listing()):
                 result = runner.invoke(cli, ["custom-feed", "dev", "--compact", "--json"])
                 assert result.exit_code == 0
@@ -1998,7 +1998,7 @@ class TestCustomFeeds:
     def test_custom_feed_add(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.validate_session", return_value={"authenticated": True}):
                 with patch("rdt_cli.client.RedditClient.add_to_custom_feed", return_value={}) as mock_add:
                     with patch("rdt_cli.commands._common.write_delay"):
@@ -2010,7 +2010,7 @@ class TestCustomFeeds:
     def test_custom_feed_remove(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.validate_session", return_value={"authenticated": True}):
                 with patch("rdt_cli.client.RedditClient.remove_from_custom_feed", return_value={}) as mock_rm:
                     with patch("rdt_cli.commands._common.write_delay"):
@@ -2022,7 +2022,7 @@ class TestCustomFeeds:
     def test_custom_feed_create(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.validate_session", return_value={"authenticated": True}):
                 with patch("rdt_cli.client.RedditClient.create_custom_feed", return_value={}) as mock_create:
                     with patch("rdt_cli.commands._common.write_delay"):
@@ -2040,7 +2040,7 @@ class TestCustomFeeds:
     def test_custom_feed_delete(self):
         from rdt_cli.auth import Credential
         cred = Credential(cookies={"reddit_session": "test"})
-        with patch("rdt_cli.auth.get_credential", return_value=cred):
+        with patch("rdt_cli.commands._common.get_credential", return_value=cred):
             with patch("rdt_cli.client.RedditClient.validate_session", return_value={"authenticated": True}):
                 with patch("rdt_cli.client.RedditClient.delete_custom_feed", return_value={}) as mock_del:
                     with patch("rdt_cli.commands._common.write_delay"):
