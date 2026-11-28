@@ -252,6 +252,9 @@ After any listing command such as `feed`, `popular`, `all`, `sub`, or `search`, 
 | `OUTPUT` | `auto` | Output format: `json`, `yaml`, `rich`, or `auto` (→ YAML when non-TTY) |
 | `RDT_SOLVECAPTCHA_API_KEY` | — | Solvecaptcha API key — enables automatic reCAPTCHA solving when publishing posts |
 | `APIKEY_SOLVECAPTCHA` | — | Fallback for the above (solvecaptcha-python's own convention) |
+| `RDT_COOKIE` | — | Raw Cookie header for auth (highest priority, never persisted) — see [Authentication](#authentication) |
+| `RDT_SESSION` | — | `reddit_session` cookie value (convenience) |
+| `RDT_MODHASH` | — | `modhash` value; enables write actions |
 
 ## Config File
 
@@ -265,9 +268,6 @@ After any listing command such as `feed`, `popular`, `all`, `sub`, or `search`, 
 
 Solvecaptcha key priority: `RDT_SOLVECAPTCHA_API_KEY` → `APIKEY_SOLVECAPTCHA` → config file.
 A missing or invalid file is ignored silently.
-| `RDT_COOKIE` | — | Raw Cookie header for auth (highest priority, never persisted) — see [Authentication](#authentication) |
-| `RDT_SESSION` | — | `reddit_session` cookie value (convenience) |
-| `RDT_MODHASH` | — | `modhash` value; enables write actions |
 
 ## Rate Limiting & Anti-Detection
 
