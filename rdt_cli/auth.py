@@ -261,7 +261,7 @@ for f in chrome_files:
         result = ck
         break
 if not result:
-    for fn in [browser_cookie3.firefox, browser_cookie3.edge, browser_cookie3.brave]:
+    for fn in [browser_cookie3.chromium, browser_cookie3.firefox, browser_cookie3.edge, browser_cookie3.brave]:
         ck = _grab(lambda fn=fn: fn(domain_name=".reddit.com"))
         if "reddit_session" in ck:
             result = ck
@@ -309,7 +309,7 @@ def _extract_direct() -> Credential | None:
             (f"chrome:{_profile_label(f)}",
              lambda f=f: browser_cookie3.chrome(cookie_file=f, domain_name=".reddit.com"))
         )
-    for fn in (browser_cookie3.firefox, browser_cookie3.edge, browser_cookie3.brave):
+    for fn in (browser_cookie3.chromium, browser_cookie3.firefox, browser_cookie3.edge, browser_cookie3.brave):
         attempts.append((fn.__name__, lambda fn=fn: fn(domain_name=".reddit.com")))
 
     for label, getter in attempts:
