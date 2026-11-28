@@ -223,3 +223,48 @@ def test_stats_command_rich_empty():
     result = CliRunner().invoke(cli, ["stats"], env={"OUTPUT": "rich"})
     assert result.exit_code == 0, result.output
     assert "No requests logged" in result.output
+
+
+# ── 429 handling via x-ratelimit-reset ──────────────────────────────
+
+
+def test_rate_limit_wait_header_priority():
+    from rdt_cli.transports import rate_limit_wait
+
+    assert rate_limit_wait(httpx.Response(429, headers={"Retry-After": "3", "x-ratelimit-reset": "100"})) == 3
+    assert rate_limit_wait(httpx.Response(429, headers={"x-ratelimit-reset": "8"})) == 9  # +1s margin
+    assert rate_limit_wait(httpx.Response(429, headers={"x-ratelimit-reset": "junk"})) == 5
+    assert rate_limit_wait(httpx.Response(429)) == 5
+
+
+def test_long_rate_limit_reset_fails_fast(monkeypatch, _isolated_request_log):
+    sleeps: list[float] = []
+    monkeypatch.setattr("rdt_cli.transports.time.sleep", sleeps.append)
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(429, headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "143"})
+
+    with pytest.raises(RateLimitError) as exc_info:
+        _transport(handler).request("GET", "/r/popular.json")
+
+    assert len(calls) == 1 and sleeps == []
+    assert exc_info.value.retry_after == 144
+    [e] = _entries(_isolated_request_log)
+    assert e["outcome"] == "rate_limited" and e["final"] is True
+
+
+def test_short_rate_limit_reset_waits_then_retries(monkeypatch, _isolated_request_log):
+    sleeps: list[float] = []
+    monkeypatch.setattr("rdt_cli.transports.time.sleep", sleeps.append)
+    responses = iter([
+        httpx.Response(429, headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "4"}),
+        httpx.Response(200, json={}),
+    ])
+
+    _transport(lambda r: next(responses)).request("GET", "/.json")
+
+    assert sleeps == [5]
+    first, second = _entries(_isolated_request_log)
+    assert first["final"] is False and second["outcome"] == "ok"

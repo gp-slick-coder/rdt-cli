@@ -26,6 +26,23 @@ from .session import SessionState
 logger = logging.getLogger(__name__)
 
 RETRYABLE_SERVER_STATUSES = (500, 502, 503, 504)
+DEFAULT_RATE_LIMIT_WAIT = 5.0
+
+
+def rate_limit_wait(resp: httpx.Response) -> float:
+    """Seconds to wait after a 429: ``Retry-After`` if sent, else Reddit's
+    ``x-ratelimit-reset`` (seconds until the window resets, +1s margin), else
+    a short default.
+    """
+    for header, margin in (("Retry-After", 0.0), ("x-ratelimit-reset", 1.0)):
+        value = resp.headers.get(header)
+        if value is None:
+            continue
+        try:
+            return max(0.0, float(value)) + margin
+        except ValueError:
+            continue
+    return DEFAULT_RATE_LIMIT_WAIT
 
 
 def _graphql_operation(payload: Any) -> str | None:
@@ -120,8 +137,10 @@ class BaseTransport:
             self.session.cookies[name] = value
         self.session.refresh_capabilities()
 
-    def _is_retryable(self, status: int) -> bool:
-        return status == 429 or (self.retry_server_errors and status in RETRYABLE_SERVER_STATUSES)
+    def _is_retryable(self, resp: httpx.Response) -> bool:
+        if resp.status_code == 429:
+            return rate_limit_wait(resp) <= self.config.max_rate_limit_wait
+        return self.retry_server_errors and resp.status_code in RETRYABLE_SERVER_STATUSES
 
     def _send(self, method: str, url: str, *, attempt: int = 0, **kwargs: Any) -> httpx.Response:
         """One attempt: send, absorb Set-Cookie into the session, count, log.
@@ -163,7 +182,7 @@ class BaseTransport:
             outcome=request_log.outcome_for_response(resp, expect_json=True),
             duration=duration,
             response=resp,
-            final=final_attempt or not self._is_retryable(resp.status_code),
+            final=final_attempt or not self._is_retryable(resp),
         )
         logger.info(
             "[#%d] %s %s -> %d (%.2fs)",
@@ -200,7 +219,8 @@ class BaseTransport:
         return resp.json()
 
     def request(self, method: str, url: str, **kwargs: Any) -> Any:
-        """Send with retry policy: 429 honors Retry-After; 5xx backs off
+        """Send with retry policy: 429 waits for Retry-After / x-ratelimit-reset
+        (failing fast when that exceeds ``max_rate_limit_wait``); 5xx backs off
         exponentially (skipped when ``retry_server_errors`` is off) and the
         final error body is surfaced; network errors back off; other statuses
         resolve immediately via :meth:`_terminal`.
@@ -220,10 +240,11 @@ class BaseTransport:
                 continue
 
             if resp.status_code == 429:
-                retry_after = float(resp.headers.get("Retry-After", 5))
-                if final:
-                    raise RateLimitError(retry_after=retry_after)
-                time.sleep(retry_after)
+                wait = rate_limit_wait(resp)
+                if final or wait > self.config.max_rate_limit_wait:
+                    raise RateLimitError(retry_after=wait)
+                logger.warning("Rate limited, retrying in %.1fs", wait)
+                time.sleep(wait)
                 continue
 
             if resp.status_code in RETRYABLE_SERVER_STATUSES:

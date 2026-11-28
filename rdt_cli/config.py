@@ -29,6 +29,9 @@ class RuntimeConfig:
     write_request_delay: float = 2.5
     max_retries: int = 3
     status_check_timeout: float = 10.0
+    # On HTTP 429, sleep and retry only if Reddit's announced wait is at most
+    # this long; otherwise fail fast instead of burning retries on a closed window.
+    max_rate_limit_wait: float = 15.0
 
 
 DEFAULT_CONFIG = RuntimeConfig()
