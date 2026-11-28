@@ -18,6 +18,7 @@ import click
 
 from . import __version__
 from .commands import auth, browse, post, search, social, submit
+from .config import load_dotenv_files
 
 
 @click.group()
@@ -31,6 +32,7 @@ def cli(ctx: click.Context, verbose: bool) -> None:
         level=logging.INFO if verbose else logging.WARNING,
         format="%(name)s %(message)s",
     )
+    load_dotenv_files()
 
 
 # ─── Auth commands ───────────────────────────────────────────────────

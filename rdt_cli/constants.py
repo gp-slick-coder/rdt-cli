@@ -7,6 +7,10 @@ CONFIG_DIR = Path.home() / ".config" / "rdt-cli"
 CREDENTIAL_FILE = CONFIG_DIR / "credential.json"
 # Optional user settings (JSON). See rdt_cli.config.load_user_config.
 USER_CONFIG_FILE = CONFIG_DIR / "config.json"
+# Optional dotenv files loaded at startup (see rdt_cli.config.load_dotenv_files).
+# Checked in this order; the first file to set a variable wins.
+DOTENV_FILENAME = ".env"
+USER_DOTENV_FILE = CONFIG_DIR / ".env"
 
 # ── Environment variables (non-browser credential source) ───────────
 ENV_COOKIE = "RDT_COOKIE"    # raw Cookie header: "a=1; b=2; ..."

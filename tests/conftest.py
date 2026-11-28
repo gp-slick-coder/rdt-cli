@@ -14,3 +14,9 @@ _RDT_ENV_VARS = ("RDT_COOKIE", "RDT_SESSION", "RDT_MODHASH")
 def _clear_rdt_env(monkeypatch):
     for var in _RDT_ENV_VARS:
         monkeypatch.delenv(var, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_dotenv(monkeypatch):
+    """Keep a developer's ./.env or ~/.config/rdt-cli/.env out of tests."""
+    monkeypatch.setattr("rdt_cli.config.dotenv_paths", lambda: [])

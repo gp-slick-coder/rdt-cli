@@ -233,6 +233,14 @@ export RDT_SESSION='<reddit_session value>'
 export RDT_MODHASH='<modhash value>'   # optional — enables voting/commenting
 ```
 
+**Or use a `.env` file** — on startup rdt-cli loads `./.env` (current directory) and `~/.config/rdt-cli/.env`. Variables already set in your shell win over the files, and `./.env` wins over the config-dir file. Empty values (`RDT_SESSION=`) are ignored. Quote values that contain `;` or `#`:
+
+```bash
+# ~/.config/rdt-cli/.env  (chmod 600 — it holds your session)
+RDT_COOKIE='loid=...; token_v2=...; reddit_session=...'
+RDT_SESSION=...
+```
+
 Verify:
 
 ```bash
