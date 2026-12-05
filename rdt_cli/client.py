@@ -15,7 +15,6 @@ from . import request_log
 from .config import DEFAULT_CONFIG, RuntimeConfig
 from .constants import (
     ALL_URL,
-    API_FALLBACK_BASE_URL,
     BASE_URL,
     COMMENT_URL,
     DEFAULT_LIMIT,
@@ -50,7 +49,6 @@ from .constants import (
     VOTE_URL,
 )
 from .exceptions import (
-    ForbiddenError,
     RedditApiError,
 )
 from .fingerprint import BrowserFingerprint
@@ -240,7 +238,7 @@ class RedditClient:
         time_filter: str | None = None,
     ) -> dict:
         """Get subreddit listing."""
-        url = f"/r/{subreddit}.json" if sort == "hot" else f"/r/{subreddit}/{sort}.json"
+        url = f"/r/{subreddit}" if sort == "hot" else f"/r/{subreddit}/{sort}"
         params: dict[str, Any] = {"limit": limit, "raw_json": 1}
         if after:
             params["after"] = after
@@ -254,7 +252,7 @@ class RedditClient:
         return data.get("data", data)
 
     def get_subreddit_rules(self, subreddit: str) -> dict:
-        """Get subreddit rules (``about/rules.json``).
+        """Get subreddit rules (``about/rules``).
 
         Returns the raw response: ``rules`` (community rules, each with
         ``short_name``, ``description``, ``kind``), plus Reddit-wide
@@ -263,13 +261,13 @@ class RedditClient:
         return self._get(SUBREDDIT_RULES_URL.format(subreddit=subreddit), params={"raw_json": 1})
 
     def get_link_flairs(self, subreddit: str) -> list[dict[str, Any]]:
-        """List a subreddit's post flair templates (``link_flair_v2.json``).
+        """List a subreddit's post flair templates (``link_flair_v2``).
 
         Returns the raw template list (``id``, ``text``, ``text_editable``, …)
         for use with post flair selection. Needs auth cookies; communities
         that disallow user flair selection respond 403.
         """
-        data = self._get(f"/r/{subreddit}/api/link_flair_v2.json", params={"raw_json": 1})
+        data = self._get(f"/r/{subreddit}/api/link_flair_v2", params={"raw_json": 1})
         return data if isinstance(data, list) else []
 
     # ── Post / Comments ─────────────────────────────────────────────
@@ -338,11 +336,7 @@ class RedditClient:
         }
         if after:
             params["after"] = after
-        try:
-            return self._get(url, params=params)
-        except ForbiddenError:
-            logger.info("search.json blocked, retrying via %s", API_FALLBACK_BASE_URL)
-            return self._get(API_FALLBACK_BASE_URL + url.removesuffix(".json"), params=params)
+        return self._get(url, params=params)
 
     # ── User ────────────────────────────────────────────────────────
 
@@ -383,7 +377,7 @@ class RedditClient:
 
     def get_me(self) -> dict:
         """Get current user info and enrich session capabilities."""
-        data = self._get("/api/me.json", params={"raw_json": 1})
+        data = self._get("/api/me", params={"raw_json": 1})
         if isinstance(data, dict):
             self.session.apply_identity(data)
         return data
@@ -735,7 +729,7 @@ class RedditClient:
 
     def get_custom_feeds(self) -> list[dict]:
         """Get user's custom feeds (multireddits)."""
-        data = self._get("/api/multi/mine.json", params={"raw_json": 1})
+        data = self._get("/api/multi/mine", params={"raw_json": 1})
         if isinstance(data, list):
             return data
         return []
@@ -752,9 +746,9 @@ class RedditClient:
         """Get listing for a custom feed (multireddit)."""
         user = username or self.session.username or "me"
         url = (
-            f"/user/{user}/m/{feed_name}.json"
+            f"/user/{user}/m/{feed_name}"
             if sort == "hot"
-            else f"/user/{user}/m/{feed_name}/{sort}.json"
+            else f"/user/{user}/m/{feed_name}/{sort}"
         )
         params: dict[str, Any] = {"limit": limit, "raw_json": 1}
         if after:

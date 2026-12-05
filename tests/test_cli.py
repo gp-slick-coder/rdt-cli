@@ -198,12 +198,12 @@ class TestConstants:
         assert DEFAULT_LIMIT == 25
         assert MAX_LIMIT == 100
 
-    def test_endpoints_contain_json(self):
+    def test_read_endpoints_have_no_json_suffix(self):
         from rdt_cli.constants import ALL_URL, HOME_URL, POPULAR_URL, SEARCH_URL
-        assert HOME_URL.endswith(".json")
-        assert POPULAR_URL.endswith(".json")
-        assert ALL_URL.endswith(".json")
-        assert SEARCH_URL.endswith(".json")
+        assert not HOME_URL.endswith(".json")
+        assert not POPULAR_URL.endswith(".json")
+        assert not ALL_URL.endswith(".json")
+        assert not SEARCH_URL.endswith(".json")
 
 
 # ── Credential ──────────────────────────────────────────────────────
@@ -1620,7 +1620,7 @@ class TestClientPostMethods:
             with patch.object(client, "_get", return_value=templates) as g:
                 assert client.get_link_flairs("test") == templates
                 url, = g.call_args.args
-                assert url == "/r/test/api/link_flair_v2.json"
+                assert url == "/r/test/api/link_flair_v2"
 
     def test_create_post_self_rich_text_with_attached_image(self):
         with self._client() as client:

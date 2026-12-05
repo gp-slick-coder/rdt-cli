@@ -194,7 +194,7 @@ def test_summarize():
 
     home = next(r for r in report["endpoints"] if r["endpoint"] == "/.json")
     assert (home["attempts"], home["calls"], home["timeouts"], home["p50_ms"], home["max_ms"]) == (3, 2, 1, 200, 300)
-    assert any(r["endpoint"] == "api.reddit.com/search" for r in report["endpoints"])
+    assert any(r["endpoint"] == "/search" for r in report["endpoints"])  # api. host is unprefixed
 
     feed = next(c for c in report["commands"] if c["cmd"] == "feed")
     assert feed["runs"] == 1 and feed["requests"] == 3 and feed["errors"] == 1

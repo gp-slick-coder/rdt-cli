@@ -19,41 +19,41 @@ ENV_MODHASH = "RDT_MODHASH"  # optional: modhash (enables write actions)
 
 # ── Base URL ────────────────────────────────────────────────────────
 BASE_URL = "https://www.reddit.com"
+# All reads go to api.reddit.com: www.reddit.com/*.json answers 403 ("blocked
+# by network security") regardless of TLS fingerprint, while the api. host
+# serves the same Listing JSON for the same cookies — no .json suffix needed.
+API_BASE_URL = "https://api.reddit.com"
 OAUTH_URL = "https://oauth.reddit.com"
 
 # ── Reddit JSON API ─────────────────────────────────────────────────
-# Reddit's public JSON API: append .json to any URL
-# Authenticated endpoints use oauth.reddit.com
+# Read endpoints are paths on API_BASE_URL (JSON without a .json suffix).
 
-# Listing endpoints (GET, append .json)
-HOME_URL = "/.json"
-POPULAR_URL = "/r/popular.json"
-ALL_URL = "/r/all.json"
-SUBREDDIT_URL = "/r/{subreddit}.json"              # hot by default
-SUBREDDIT_NEW_URL = "/r/{subreddit}/new.json"
-SUBREDDIT_TOP_URL = "/r/{subreddit}/top.json"
-SUBREDDIT_RISING_URL = "/r/{subreddit}/rising.json"
-SUBREDDIT_ABOUT_URL = "/r/{subreddit}/about.json"
-SUBREDDIT_RULES_URL = "/r/{subreddit}/about/rules.json"
+# Listing endpoints (GET)
+HOME_URL = "/"
+POPULAR_URL = "/r/popular"
+ALL_URL = "/r/all"
+SUBREDDIT_URL = "/r/{subreddit}"              # hot by default
+SUBREDDIT_NEW_URL = "/r/{subreddit}/new"
+SUBREDDIT_TOP_URL = "/r/{subreddit}/top"
+SUBREDDIT_RISING_URL = "/r/{subreddit}/rising"
+SUBREDDIT_ABOUT_URL = "/r/{subreddit}/about"
+SUBREDDIT_RULES_URL = "/r/{subreddit}/about/rules"
 
 # Post / comments
-POST_COMMENTS_URL = "/r/{subreddit}/comments/{post_id}.json"
-POST_COMMENTS_SHORT_URL = "/comments/{post_id}.json"
-MORECHILDREN_URL = "/api/morechildren.json"
+POST_COMMENTS_URL = "/r/{subreddit}/comments/{post_id}"
+POST_COMMENTS_SHORT_URL = "/comments/{post_id}"
+MORECHILDREN_URL = "/api/morechildren"
 
 # Search
-SEARCH_URL = "/search.json"
-SUBREDDIT_SEARCH_URL = "/r/{subreddit}/search.json"
-# Reddit answers 403 for www.reddit.com/search.json; the api. host still serves
-# the same Listing JSON for the same cookies (jackwener/rdt-cli#27).
-API_FALLBACK_BASE_URL = "https://api.reddit.com"
+SEARCH_URL = "/search"
+SUBREDDIT_SEARCH_URL = "/r/{subreddit}/search"
 
 # User
-USER_ABOUT_URL = "/user/{username}/about.json"
-USER_POSTS_URL = "/user/{username}/submitted.json"
-USER_COMMENTS_URL = "/user/{username}/comments.json"
-USER_SAVED_URL = "/user/{username}/saved.json"
-USER_UPVOTED_URL = "/user/{username}/upvoted.json"
+USER_ABOUT_URL = "/user/{username}/about"
+USER_POSTS_URL = "/user/{username}/submitted"
+USER_COMMENTS_URL = "/user/{username}/comments"
+USER_SAVED_URL = "/user/{username}/saved"
+USER_UPVOTED_URL = "/user/{username}/upvoted"
 
 # Auth / identity (OAuth)
 ME_URL = "/api/v1/me"
@@ -65,7 +65,7 @@ UNSAVE_URL = "/api/unsave"
 DEL_URL = "/api/del"
 SUBSCRIBE_URL = "/api/subscribe"
 COMMENT_URL = "/api/comment"
-SUBSCRIPTIONS_URL = "/subreddits/mine/subscriber.json"
+SUBSCRIPTIONS_URL = "/subreddits/mine/subscriber"
 
 # ── Post creation (Reddit web GraphQL) ──────────────────────────────
 # Modern Reddit ("shreddit") creates posts/drafts and leases media uploads

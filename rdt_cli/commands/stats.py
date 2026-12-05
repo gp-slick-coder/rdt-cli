@@ -17,7 +17,8 @@ from ._common import _stdout, maybe_print_structured, structured_output_options
 
 _SINCE_RE = re.compile(r"^\s*(\d+)\s*([mhdw])\s*$")
 _SINCE_UNITS = {"m": "minutes", "h": "hours", "d": "days", "w": "weeks"}
-_DEFAULT_HOST = "www.reddit.com"
+# Hosts shown without prefix: reads go to api., writes/graphql to www.
+_DEFAULT_HOSTS = {"www.reddit.com", "api.reddit.com"}
 
 
 def parse_since(value: str) -> timedelta:
@@ -39,7 +40,7 @@ def endpoint_label(entry: dict[str, Any]) -> str:
         return f"graphql {entry['gql_op']}"
     endpoint = entry.get("endpoint") or entry.get("path") or "?"
     host = entry.get("host")
-    if host and host != _DEFAULT_HOST:
+    if host and host not in _DEFAULT_HOSTS:
         return f"{host}{endpoint}"
     return endpoint
 

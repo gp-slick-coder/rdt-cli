@@ -12,7 +12,7 @@ import httpx
 
 from . import request_log
 from .config import RuntimeConfig
-from .constants import BASE_URL
+from .constants import API_BASE_URL, BASE_URL
 from .exceptions import (
     ForbiddenError,
     NotFoundError,
@@ -80,6 +80,7 @@ class BaseTransport:
     # best fail again and at worst double-post.
     retry_server_errors = True
     name = "base"  # transport label in the request log
+    base_url = BASE_URL
 
     def __init__(
         self,
@@ -97,7 +98,7 @@ class BaseTransport:
         self._last_request_time = 0.0
         self._request_count = 0
         self._http = httpx.Client(
-            base_url=BASE_URL,
+            base_url=self.base_url,
             headers=self.default_headers(),
             cookies=session.cookies,
             follow_redirects=True,
@@ -269,9 +270,10 @@ class BaseTransport:
 
 
 class ReadTransport(BaseTransport):
-    """Transport for low-risk listing and detail requests."""
+    """Transport for low-risk listing and detail requests (api.reddit.com)."""
 
     name = "read"
+    base_url = API_BASE_URL
 
     def default_headers(self) -> dict[str, str]:
         return self.fingerprint.read_headers()
